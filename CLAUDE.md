@@ -35,13 +35,18 @@ briefs — respect them.
 
 ## Current task
 
-**None — awaiting next brief.**
+**`docs/briefs/brief-automated-previews.md` — automated previews from
+Webflow masters.** Approved 2026-11-23. Webflow is used once per layout to
+design a master (marked with `data-field` attributes, code-exported into
+`masters/<shape>/`); per prospect, `copy.py` writes the words with Claude,
+`fill.py` fills the master, screenshots are taken and approved previews are
+published to Cloudflare Pages with 60-day expiry. Replaces the per-prospect
+Webflow AI prompt (`mockup.py`) as the main route. Parts 1–5 can be built
+against a sample master in `tests/fixtures/master/` before the operator's
+real one exists.
 
-`docs/briefs/` is empty. The most recent completed work is
-`docs/briefs/done/brief-visual-quality-signal.md` (visual quality signal),
-which replaced the PageSpeed-based lead score with staleness detection and
-added the screenshot contact sheet.
-
+The most recent completed brief is
+`docs/briefs/done/brief-visual-quality-signal.md`.
 
 ## Brief lifecycle (you maintain this, not the operator)
 

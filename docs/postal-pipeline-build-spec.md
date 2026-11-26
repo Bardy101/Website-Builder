@@ -265,6 +265,14 @@ One Claude API call per business, with a fixed system prompt and the business re
 > 5, 6 and 8 and the Essentials handover in `package-definition.md` to be
 > rewritten, not just narrowed.
 
+> **Amendment — automated previews. APPROVED 2026-11-23, in progress.**
+> `briefs/brief-automated-previews.md` supersedes the per-prospect Webflow
+> prompt below as the main route, and resolves its two tensions: Webflow is
+> used once per layout to design a master, and per-prospect previews are
+> filled from that master's code export outside Webflow. The prompt route
+> stays as an aid for building masters. **Read the brief for §6 (mockup
+> copy), §7 tier 1/2 and the §14 phase 2 table.**
+>
 > **Amendment — Webflow brief (`mockup.py`). IMPLEMENTED 2026-09-23.** A
 > per-prospect brief is generated from what phase 0 collected: a prompt for
 > Webflow's AI Site Builder, a build sheet with every fact as a copyable
