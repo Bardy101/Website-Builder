@@ -86,6 +86,15 @@ class TestOtherCommands(unittest.TestCase):
         with self.assertRaises(ValueError):
             gui.mockup_command(Path("b"), [])
 
+    def test_master_prompt_and_check(self):
+        self.assertEqual(gui.master_prompt_command("clinic", Path("o.txt")),
+                         ["master_prompt.py", "clinic", "--out", "o.txt"])
+        self.assertEqual(gui.master_prompt_command("trades", Path("o.txt"), " Trades master "),
+                         ["master_prompt.py", "trades", "--out", "o.txt",
+                          "--site", "Trades master"])
+        self.assertEqual(gui.check_master_command(Path("masters/clinic")),
+                         ["check_master.py", "masters/clinic"])
+
     def test_tune_and_setup(self):
         self.assertEqual(gui.tune_command([Path("b1"), Path("b2")]),
                          ["tune.py", "--batch", "b1", "b2"])

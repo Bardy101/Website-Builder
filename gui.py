@@ -198,6 +198,18 @@ def test_keys_command() -> list[str]:
     return ["-c", "import run; run.action_test_keys()"]
 
 
+def master_prompt_command(shape: str, out: Path, site: str = "") -> list[str]:
+    """The prompt that has Claude build a master in Webflow, written to ``out``."""
+    argv = ["master_prompt.py", shape, "--out", str(out)]
+    if site.strip():
+        argv += ["--site", site.strip()]
+    return argv
+
+
+def check_master_command(folder: Path) -> list[str]:
+    return ["check_master.py", str(folder)]
+
+
 def cost_note(
     pairs: list[tuple[str, str]], radius: int, history, *, refresh: bool
 ) -> tuple[bool, str]:
@@ -1778,7 +1790,7 @@ def build_app():
             ttk.Button(bar, text="Check setup", command=self.run_check).pack(side=tk.RIGHT, padx=6)
 
             where = ttk.LabelFrame(f, text="Where to get them", padding=10)
-            where.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+            where.grid(row=3, column=0, sticky="ew", pady=(10, 0))
             for key, label, _purpose, howto in menu.KEY_INFO:
                 text = " ".join(line.strip() for line in howto.splitlines())
                 ttk.Label(where, text=f"{label}: {text}", wraplength=880, justify="left",
@@ -1798,8 +1810,35 @@ def build_app():
                       "prepared by <this>. Not a live website.\"", foreground="#555",
                       wraplength=680, justify="left").grid(row=1, column=1, sticky="w")
 
+            masters = ttk.LabelFrame(f, text="Masters (one Webflow design per layout)", padding=10)
+            masters.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+            masters.columnconfigure(3, weight=1)
+            ttk.Label(masters, text="Layout", font=("", 9, "bold")).grid(row=0, column=0, sticky="w")
+            self.master_shape = ttk.Combobox(masters, state="readonly", width=14,
+                                             values=["clinic", "professional", "trades", "generic"])
+            self.master_shape.set("clinic")
+            self.master_shape.grid(row=0, column=1, sticky="w", padx=(8, 12))
+            ttk.Label(masters, text="Webflow site name").grid(row=0, column=2, sticky="w")
+            self.master_site = tk.StringVar(value="Clinic master")
+            self.master_shape.bind("<<ComboboxSelected>>", lambda _e: self.master_site.set(
+                f"{self.master_shape.get().capitalize()} master"))
+            ttk.Entry(masters, textvariable=self.master_site).grid(row=0, column=3, sticky="ew",
+                                                                   padx=(8, 0))
+            bar = ttk.Frame(masters)
+            bar.grid(row=1, column=0, columnspan=4, sticky="w", pady=(8, 0))
+            ttk.Button(bar, text="Copy build prompt for Claude", style="Accent.TButton",
+                       command=self.copy_master_prompt).pack(side=tk.LEFT)
+            ttk.Button(bar, text="Check an export…", command=self.check_master).pack(
+                side=tk.LEFT, padx=6)
+            ttk.Label(masters, text="1. In Webflow, create an empty site with that name.  2. Connect "
+                      "Claude to Webflow (Claude → Connectors → Webflow).  3. Paste the prompt into "
+                      "Claude.  4. Refine the design by hand.  5. Export the code, unzip it into "
+                      "masters/<layout>, and use Check an export.", foreground="#555",
+                      wraplength=860, justify="left").grid(row=2, column=0, columnspan=4,
+                                                           sticky="w", pady=(8, 0))
+
             paths = ttk.LabelFrame(f, text="Folders", padding=10)
-            paths.grid(row=3, column=0, sticky="ew", pady=(10, 0))
+            paths.grid(row=4, column=0, sticky="ew", pady=(10, 0))
             cache = menu.cache_dir()
             ttk.Label(paths, text=f"Batches:  {menu.batches_dir().resolve()}").pack(anchor="w")
             ttk.Label(paths, text=f"Cache:    {cache}   — keep this folder: it is what makes "
@@ -2368,6 +2407,30 @@ def build_app():
             self._log_line(f"Keys written to {path}")
             self.refresh_history()
             messagebox.showinfo(APP_TITLE, f"Saved to {path.name}. Use 'Test keys' to check they work.")
+
+        def copy_master_prompt(self) -> None:
+            shape = self.master_shape.get()
+            out = HERE / "masters" / "prompts" / f"{shape}.txt"
+
+            def done(code: int) -> None:
+                if code != 0 or not out.is_file():
+                    return
+                self.clipboard_clear()
+                self.clipboard_append(out.read_text(encoding="utf-8"))
+                self._log_line(f"The {shape} build prompt is on your clipboard (and saved in "
+                               f"{out.relative_to(HERE)}). Paste it into Claude with the "
+                               "Webflow connector turned on.")
+
+            self.start(master_prompt_command(shape, out, self.master_site.get()),
+                       f"{shape} master prompt", after=done)
+
+        def check_master(self) -> None:
+            start = HERE / "masters"
+            chosen = filedialog.askdirectory(
+                title="The unzipped Webflow export (the folder holding index.html)",
+                initialdir=str(start if start.is_dir() else HERE))
+            if chosen:
+                self.start(check_master_command(Path(chosen)), "master check")
 
         def save_your_business(self) -> None:
             values = dict(menu.read_existing_env())
