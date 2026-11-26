@@ -859,6 +859,33 @@ field list tier 2's templates will be filled from.
 
 ---
 
+## Building a master in Webflow
+
+Previews are filled from one Webflow design per layout — clinic,
+professional, trades, generic — called a master
+(`docs/briefs/brief-automated-previews.md`). Claude can build most of a
+master for you:
+
+1. In Webflow, create an **empty site** called, say, "Clinic master". (No
+   tool can create the site itself.)
+2. In Claude, turn on the **Webflow connector** (Connectors → Webflow) and
+   allow it that site.
+3. In this app: **Setup → Masters**, pick the layout, **Copy build prompt
+   for Claude**, and paste it into Claude. It builds the one-page site with
+   every section, the colour variables `accent` and `accent-text`, and the
+   `data-field` attributes the fill step looks for — and no CMS.
+4. Refine the look by hand in the Designer. Keep the attributes.
+5. Export the code (needs a paid Workspace plan), unzip it into
+   `masters/clinic/`, and **Check an export…** (or
+   `./check_master.py masters/clinic`). It lists every field found or
+   missing, and fails on an exported CMS list or a missing accent colour.
+
+From the command line: `./master_prompt.py clinic --site "Clinic master"`.
+`tests/fixtures/master/clinic/index.html` is a reference master built exactly
+as the prompt asks — open it in a browser to see what you're aiming for.
+
+---
+
 ## Batches from earlier versions
 
 **Every menu option works on batches you've already created. No re-scanning,

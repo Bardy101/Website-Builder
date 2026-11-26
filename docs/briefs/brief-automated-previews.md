@@ -82,7 +82,7 @@ export:
 |---|---|---|
 | `data-field="<name>"` | a text element | that field's text (escaped) |
 | `data-field-href="<name>"` | a link | `tel:`, `https://maps…`, etc. |
-| `data-field-list="<name>"` | a wrapper | its **first child** is cloned once per list item; the clones' inner `data-field` names are relative to the item (e.g. `title`, `body`) |
+| `data-field-list="<name>"` | a wrapper | its **first child** is the item template, cloned once per list item; **every** existing child (the master's sample items) is removed first; the clones' inner `data-field` names are relative to the item (e.g. `title`, `body`) |
 | `data-field-image="<slot>"` | an image | a photo from the stock set (Part 2.4) |
 | `data-field-optional="<name>"` | any element | removed entirely if that field is empty |
 
@@ -115,7 +115,26 @@ flag it to the operator — do not fall back to rewriting class rules.
 - `masters/<shape>/master.json` records the Webflow site name, export date
   and the schema version it was marked against.
 
-### 0.5 `check_master.py`
+### 0.4a Building the master with Claude — BUILT 2026-11-26
+
+Added to Part 0 at the operator's request for as much automation as
+possible. Claude's Webflow connector (Webflow MCP v2) can create elements,
+styles and colour variables and set custom attributes
+(`data_element_tool.set_attributes`), so it can build the whole marked-up
+master in an empty site the operator creates; it cannot create the site,
+or Interactions.
+
+- `pipeline/master.py` holds the one statement of the contract: `FIELDS`,
+  `IMAGE_SLOTS`, per-shape labels and fonts, `check()` and `build_prompt()`.
+- `./master_prompt.py <shape> [--site NAME] [--out FILE]` writes the build
+  prompt: hard rules (no CMS, no Interactions, the two colour variables),
+  design tokens, and every section with the exact attributes to set. The
+  GUI's Setup tab → Masters copies it to the clipboard.
+- `tests/fixtures/master/clinic/` is a reference master built exactly as the
+  prompt asks — the test fixture Parts 1–5 build against, and a picture of
+  the target.
+
+### 0.5 `check_master.py` — BUILT 2026-11-26
 
 `./check_master.py masters/clinic` lists every required field present or
 missing, unknown field names, list wrappers with no first child, image slots,
@@ -189,8 +208,8 @@ assets.
 - Parse the master's `index.html` with BeautifulSoup; fill each
   `data-field*` element per the Part 0 convention. Text is escaped, never
   inserted as HTML.
-- Lists clone the first child per item and remove the original template
-  child.
+- Lists clone the first child per item and remove every original child
+  (the master's sample items).
 - `data-field-optional` elements with empty fields are removed, so a missing
   rating line leaves no stray label.
 - Strip the `data-field*` attributes from the output.

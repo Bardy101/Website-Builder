@@ -45,6 +45,13 @@ Webflow AI prompt (`mockup.py`) as the main route. Parts 1–5 can be built
 against a sample master in `tests/fixtures/master/` before the operator's
 real one exists.
 
+Progress: **Part 0 tooling built** (2026-11-26) — `pipeline/master.py`
+(schema, `check`, `build_prompt`), `check_master.py`, `master_prompt.py`
+(prompt for Claude's Webflow connector to build a master), the reference
+clinic master in `tests/fixtures/master/clinic/`, and Setup tab → Masters.
+The operator's own masters are still to be built. **Next: Part 1,
+`copy.py`.**
+
 The most recent completed brief is
 `docs/briefs/done/brief-visual-quality-signal.md`.
 
