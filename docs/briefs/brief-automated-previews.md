@@ -134,6 +134,20 @@ or Interactions.
   prompt asks — the test fixture Parts 1–5 build against, and a picture of
   the target.
 
+**Clinic master built in Webflow, 2026-11-26** (site "Clinic Master"),
+by Claude Code through the Webflow MCP connector: colour variables `accent`,
+`accent-text`, `text`, `muted`, `soft`, `border` (CSS names `--accent` etc.,
+as `check_master.py` expects), then each section inserted with
+`data_whtml_builder` from the reference master's markup. Every attribute was
+read back and matches `pipeline/master.FIELDS`. Learned on the way:
+the HTML builder accepts single-class CSS selectors only; `var(--accent)` in
+its CSS links to the Webflow variable; an `<img>` whose `src` is not a site
+asset is inserted with its attributes dropped, so image slots need
+`set_attributes` afterwards; image uploads and element snapshots need the
+Designer open with the MCP Bridge app. Fonts ("Source Serif 4", "Inter")
+must be added in Site settings → Fonts; the API cannot install Google
+Fonts.
+
 ### 0.5 `check_master.py` — BUILT 2026-11-26
 
 `./check_master.py masters/clinic` lists every required field present or

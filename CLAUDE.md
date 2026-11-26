@@ -49,8 +49,10 @@ Progress: **Part 0 tooling built** (2026-11-26) — `pipeline/master.py`
 (schema, `check`, `build_prompt`), `check_master.py`, `master_prompt.py`
 (prompt for Claude's Webflow connector to build a master), the reference
 clinic master in `tests/fixtures/master/clinic/`, and Setup tab → Masters.
-The operator's own masters are still to be built. **Next: Part 1,
-`copy.py`.**
+The clinic master now exists in Webflow ("Clinic Master"), built through
+the Webflow MCP connector with every attribute verified; it still needs the
+operator's design polish, fonts, and a code export into `masters/clinic/`.
+**Next: Part 1, `copy.py`.**
 
 The most recent completed brief is
 `docs/briefs/done/brief-visual-quality-signal.md`.
